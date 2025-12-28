@@ -1,25 +1,14 @@
 "use client"
 
-export default function InputPanel({
-  input,
-  setInput,
-}: {
-  input: string
-  setInput: (val: string) => void
-}) {
+export default function InputPanel({ input, setInput }) {
   return (
-    <div className="mb-4">
-      <div className="text-sm text-neutral-400 mb-1">
-        Standard Input
-      </div>
+    <div className="h-full flex flex-col">
+      <div className="text-sm mb-1 text-neutral-400">Standard Input</div>
       <textarea
         value={input}
         onChange={(e) => setInput(e.target.value)}
-        placeholder={`Enter input here.
-• Numbers: one per line
-• Arrays: space separated
-• Strings: normal text`}
-        className="w-full h-28 bg-neutral-900 text-white border border-neutral-800 rounded p-2 resize-none focus:outline-none focus:ring-1 focus:ring-blue-600"
+        placeholder={`Enter input exactly as stdin\nExample:\n5\n1 2 3 4 5`}
+        className="flex-1 bg-neutral-900 border border-neutral-800 text-white p-3 rounded resize-none"
       />
     </div>
   )

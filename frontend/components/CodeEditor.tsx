@@ -2,32 +2,24 @@
 
 import Editor from "@monaco-editor/react"
 
-type Props = {
-  language: string
-  code: string
-  setCode: (value: string) => void
-}
-
-export default function CodeEditor({ language, code, setCode }: Props) {
+export default function CodeEditor({ language, code, setCode }: any) {
   return (
-    <div className="border border-neutral-700 rounded overflow-hidden ">
+    <div className="h-full rounded border border-neutral-800 overflow-hidden py-4">
       <Editor
-        className="py-4"
-        height="600px"
+        height="100%"
         theme="vs-dark"
-        language={language === "cpp" ? "cpp" : "python"}
-        value={code}x
-        onChange={(value) => {
-          if (typeof value === "string") {
-            setCode(value)
-          }
-        }}
+        language={
+          language === "cpp" ? "cpp" :
+          language === "c" ? "c" :
+          language === "java" ? "java" :
+          "python"
+        }
+        value={code}
+        onChange={(value) => setCode(value || "")}
         options={{
           fontSize: 14,
           minimap: { enabled: false },
-          wordWrap: "on",
           automaticLayout: true,
-          scrollBeyondLastLine: false,
         }}
       />
     </div>

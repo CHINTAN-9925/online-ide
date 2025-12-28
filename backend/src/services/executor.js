@@ -25,28 +25,48 @@ export const executeCode = async (language, code, input = "") => {
     runCmd = "g++ main.cpp -o main && ./main"
   }
 
+  if (language === "c") {
+    filename = "main.c"
+    image = "online-ide-c"
+    runCmd = "gcc main.c -o main && ./main"
+  }
+
+  if (language === "java") {
+  filename = "Main.java"
+  image = "online-ide-java"
+  runCmd = "javac Main.java && java Main"
+}
+
+
+  if (!filename) {
+    return {
+      success: false,
+      output: "Unsupported language",
+    }
+  }
+
   fs.writeFileSync(path.join(jobDir, filename), code)
   fs.writeFileSync(path.join(jobDir, "input.txt"), input)
 
   const dockerCmd = `
-    docker run --rm \
-    -v ${jobDir}:/app \
-    -w /app \
-    ${image} \
-    sh -c "${runCmd} < input.txt"
-  `
+docker run --rm \
+-v ${jobDir}:/app \
+-w /app \
+${image} \
+sh -c "${runCmd} < input.txt"
+`
 
   return new Promise((resolve) => {
     exec(dockerCmd, { timeout: 5000 }, (error, stdout, stderr) => {
       if (error) {
         resolve({
           success: false,
-          output: stderr || error.message
+          output: stderr || error.message,
         })
       } else {
         resolve({
           success: true,
-          output: stdout
+          output: stdout,
         })
       }
     })

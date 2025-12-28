@@ -1,11 +1,36 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { Play } from "lucide-react"
 import CodeEditor from "@/components/CodeEditor"
 import OutputPanel from "@/components/OutputPanel"
 import LanguageSelector from "@/components/LanguageSelector"
-import InputPanel from "@/components/InputPanel"
 import { api } from "@/lib/api"
+
+const BOILERPLATE: Record<string, string> = {
+  cpp: `#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello from CodeForge!" << endl;
+    return 0;
+}`,
+
+  c: `#include <stdio.h>
+
+int main() {
+    printf("Hello from CodeForge!\\n");
+    return 0;
+}`,
+
+  python: `print("Hello from CodeForge!")`,
+
+  java: `public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello from CodeForge!");
+    }
+}`,
+}
 
 export default function Home() {
   const [language, setLanguage] = useState("cpp")
@@ -16,8 +41,9 @@ export default function Home() {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    const saved = localStorage.getItem(`code-${language}`)
-    if (saved) setCode(saved)
+    const savedCode = localStorage.getItem(`code-${language}`)
+    if (savedCode) setCode(savedCode)
+    else setCode(BOILERPLATE[language])
   }, [language])
 
   useEffect(() => {
@@ -47,26 +73,28 @@ export default function Home() {
   }
 
   return (
-    <main className="h-screen bg-neutral-950 text-white flex flex-col">
-      <header className="flex items-center justify-between px-6 py-3 border-b border-neutral-800">
-        <h1 className="text-lg font-semibold">Online IDE</h1>
+    <main className="h-screen bg-neutral-950 text-neutral-100 flex flex-col">
+      <header className="flex items-center justify-between px-8 py-4 border-b border-neutral-800">
+        <h1 className="text-2xl font-bold tracking-wide text-white">
+          CodeForge
+        </h1>
         <LanguageSelector language={language} setLanguage={setLanguage} />
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        <div className="w-[70%] p-4 flex flex-col">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-neutral-400">Editor</span>
+        <div className="w-[70%] flex flex-col px-6 py-5 gap-4">
+          <div className="flex justify-end">
             <button
               onClick={runCode}
               disabled={loading}
-              className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 font-semibold bg-blue-600 hover:bg-blue-700 rounded-md text-sm font-medium disabled:opacity-50"
             >
+              <Play size={16} />
               {loading ? "Running..." : "Run"}
             </button>
           </div>
 
-          <div className="flex-1">
+          <div className="flex-1 mt-2 rounded-lg overflow-hidden border border-neutral-800">
             <CodeEditor
               language={language}
               code={code}
@@ -75,9 +103,26 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="w-[30%] border-l border-neutral-800 p-4 flex flex-col">
-          <InputPanel input={input} setInput={setInput} />
-          <OutputPanel output={output} error={error} />
+        <div className="w-[30%] flex flex-col border-l border-neutral-800 px-6 py-5 gap-4">
+          <div>
+            <h2 className="text-base font-semibold tracking-wide text-neutral-300 mb-2">
+              Standard Input
+            </h2>
+            <textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={`Each input on new line
+Arrays: space-separated`}
+              className="w-full h-36 bg-neutral-900 border border-neutral-700 rounded-md p-3 text-sm font-mono outline-none resize-none focus:border-blue-500"
+            />
+          </div>
+
+          <div className="flex-1">
+            <h2 className="text-base font-semibold tracking-wide text-neutral-300 mb-2">
+              Output
+            </h2>
+            <OutputPanel output={output} error={error} />
+          </div>
         </div>
       </div>
     </main>
