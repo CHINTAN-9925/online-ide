@@ -3,7 +3,7 @@ import fs from "fs"
 import path from "path"
 import { v4 as uuidv4 } from "uuid"
 
-export const executeCode = async (language, code) => {
+export const executeCode = async (language, code, input = "") => {
   const jobId = uuidv4()
   const jobDir = path.join("/tmp", jobId)
 
@@ -26,21 +26,28 @@ export const executeCode = async (language, code) => {
   }
 
   fs.writeFileSync(path.join(jobDir, filename), code)
+  fs.writeFileSync(path.join(jobDir, "input.txt"), input)
 
   const dockerCmd = `
     docker run --rm \
     -v ${jobDir}:/app \
     -w /app \
     ${image} \
-    sh -c "${runCmd}"
+    sh -c "${runCmd} < input.txt"
   `
 
   return new Promise((resolve) => {
     exec(dockerCmd, { timeout: 5000 }, (error, stdout, stderr) => {
       if (error) {
-        resolve({ success: false, output: stderr || error.message })
+        resolve({
+          success: false,
+          output: stderr || error.message
+        })
       } else {
-        resolve({ success: true, output: stdout })
+        resolve({
+          success: true,
+          output: stdout
+        })
       }
     })
   })

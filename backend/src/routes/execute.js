@@ -4,8 +4,7 @@ import { executeCode } from "../services/executor.js"
 const router = express.Router()
 
 router.post("/", async (req, res) => {
-  const { language, code } = req.body
-  console.log(code)
+  const { language, code, input } = req.body
 
   if (!language || !code) {
     return res.status(400).json({
@@ -14,7 +13,7 @@ router.post("/", async (req, res) => {
     })
   }
 
-  const result = await executeCode(language, code)
+  const result = await executeCode(language, code, input || "")
   res.json(result)
 })
 
